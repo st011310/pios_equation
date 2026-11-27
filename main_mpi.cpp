@@ -41,6 +41,20 @@ bool insideDomain(double x, double y) {
     return inside;
 }
 
+// Split intervals evenly. Adjacent closed domains share their interface nodes.
+struct Range {
+    int first, last;  // owned interior nodes (inclusive)
+    int count() const { return last - first + 1; }
+};
+
+Range ownedRange(int intervals, int parts, int coordinate) {
+    int width = intervals / parts;
+    int extra = intervals % parts;
+    int begin = coordinate * width + min(coordinate, extra);
+    int end = begin + width + (coordinate < extra);
+    return {begin + 1, min(end, intervals - 1)};
+}
+
 int main(int argc, char** argv) {
     MPI_Init(&argc, &argv);
     int rank, size;
@@ -56,7 +70,7 @@ int main(int argc, char** argv) {
         MPI_Finalize();
         return 2;
     }
-    if (M < 2 || N < 2 || size > M - 1 ||
+    if (M < 2 || N < 2 ||
         (M - 1) > numeric_limits<int>::max() / (N - 1)) {
         if (rank == 0) cerr << "Invalid grid size or too many MPI processes\n";
         MPI_Finalize();
@@ -82,21 +96,41 @@ int main(int argc, char** argv) {
     const int Ny = N - 1;
     const int n  = Nx * Ny;
 
-    // Each rank owns consecutive rows, numbered as in the global grid.
-    const int rows = Nx / size + (rank < Nx % size);
-    const int first = 1 + rank * (Nx / size) + min(rank, Nx % size);
-    const int last = first + (rows - 1);
-    const int localSize = rows * Ny;
-
-    auto idx = [first, Ny](int i, int j) { return (i - first) * Ny + (j - 1); };
+    int px = 0, py = 0;
+    double bestRatio = numeric_limits<double>::infinity();
+    for (int x = 1; x <= min(size, Nx); ++x) {
+        if (size % x != 0) continue;
+        int y = size / x;
+        if (y > Ny || ownedRange(M, x, x - 1).count() < 1 ||
+                      ownedRange(N, y, y - 1).count() < 1) continue;
+        // A closed domain with k intervals has k+1 nodes on this axis.
+        double minX = M / x + 1.0, maxX = minX + (M % x != 0);
+        double minY = N / y + 1.0, maxY = minY + (N % y != 0);
+        double ratio = max(maxX / minY, maxY / minX);
+        if (ratio <= 2.0 && ratio < bestRatio) {
+            px = x;
+            py = y;
+            bestRatio = ratio;
+        }
+    }
+    if (px == 0) {
+        if (rank == 0) cerr << "No balanced rectangular process grid for these dimensions\n";
+        MPI_Finalize();
+        return 2;
+    }
+    const int rx = rank / py, ry = rank % py;
+    const Range ix = ownedRange(M, px, rx), iy = ownedRange(N, py, ry);
+    const int rows = ix.count(), cols = iy.count();
+    const int localSize = rows * cols;
+    auto idx = [&](int i, int j) { return (i - ix.first) * cols + (j - iy.first); };
     auto X   = [A1, h1](int i) { return A1 + i * h1; };
     auto Y   = [A2, h2](int j) { return A2 + j * h2; };
 
     vector<double> Q(localSize), F(localSize), B(localSize);
 
     const int K = 100; // accurancy
-    for (int i = first; i <= last; ++i) {
-        for (int j = 1; j <= N - 1; ++j) {
+    for (int i = ix.first; i <= ix.last; ++i) {
+        for (int j = iy.first; j <= iy.last; ++j) {
             const double xl = A1 + (i - 0.5) * h1;
             const double yl = A2 + (j - 0.5) * h2;
 
@@ -121,8 +155,8 @@ int main(int argc, char** argv) {
     }
 
     // Правая часть B = F + Q*v0 + вклад граничных узлов
-    for (int i = first; i <= last; ++i) {
-        for (int j = 1; j <= N - 1; ++j) {
+    for (int i = ix.first; i <= ix.last; ++i) {
+        for (int j = iy.first; j <= iy.last; ++j) {
             const int k = idx(i, j);
             double rhs = F[k] + Q[k] * v0(X(i), Y(j));
 
@@ -137,35 +171,47 @@ int main(int argc, char** argv) {
 
     vector<double> w(localSize, 0.0), r = B, z(localSize), p(localSize), Ap(localSize);
 
-    vector<double> haloTop(Ny), haloBottom(Ny);
+    const int top = rx > 0 ? rank - py : MPI_PROC_NULL;
+    const int bottom = rx + 1 < px ? rank + py : MPI_PROC_NULL;
+    const int left = ry > 0 ? rank - 1 : MPI_PROC_NULL;
+    const int right = ry + 1 < py ? rank + 1 : MPI_PROC_NULL;
+    vector<double> haloTop(cols), haloBottom(cols), haloLeft(rows), haloRight(rows);
+    vector<double> sendLeft(rows), sendRight(rows);
     auto applyA = [&](const vector<double>& u, vector<double>& out) {
-        MPI_Request requests[4];
-        int requestCount = 0;
-        if (rank > 0) {
-            MPI_Irecv(haloTop.data(), Ny, MPI_DOUBLE, rank - 1, 11, MPI_COMM_WORLD, &requests[requestCount++]);
-            MPI_Isend(u.data(), Ny, MPI_DOUBLE, rank - 1, 12, MPI_COMM_WORLD, &requests[requestCount++]);
+        for (int i = ix.first; i <= ix.last; ++i) {
+            sendLeft[i - ix.first] = u[idx(i, iy.first)];
+            sendRight[i - ix.first] = u[idx(i, iy.last)];
         }
-        if (rank + 1 < size) {
-            MPI_Irecv(haloBottom.data(), Ny, MPI_DOUBLE, rank + 1, 12, MPI_COMM_WORLD, &requests[requestCount++]);
-            MPI_Isend(&u[idx(last, 1)], Ny, MPI_DOUBLE, rank + 1, 11, MPI_COMM_WORLD, &requests[requestCount++]);
-        }
-        MPI_Waitall(requestCount, requests, MPI_STATUSES_IGNORE);
+        MPI_Sendrecv(u.data(), cols, MPI_DOUBLE, top, 0,
+                     haloBottom.data(), cols, MPI_DOUBLE, bottom, 0, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+        MPI_Sendrecv(&u[idx(ix.last, iy.first)], cols, MPI_DOUBLE, bottom, 1,
+                     haloTop.data(), cols, MPI_DOUBLE, top, 1, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+        MPI_Sendrecv(sendLeft.data(), rows, MPI_DOUBLE, left, 2,
+                     haloRight.data(), rows, MPI_DOUBLE, right, 2, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+        MPI_Sendrecv(sendRight.data(), rows, MPI_DOUBLE, right, 3,
+                     haloLeft.data(), rows, MPI_DOUBLE, left, 3, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
 
-        for (int i = first; i <= last; ++i) {
-            for (int j = 1; j <= N - 1; ++j) {
+        for (int i = ix.first; i <= ix.last; ++i) {
+            for (int j = iy.first; j <= iy.last; ++j) {
                 const int k = idx(i, j);
                 double val = (2.0 * inv_h1_2 + 2.0 * inv_h2_2 + Q[k]) * u[k];
 
                 if (i > 1) {
-                    const double above = (i == first) ? haloTop[j - 1] : u[idx(i - 1, j)];
+                    const double above = (i == ix.first) ? haloTop[j - iy.first] : u[idx(i - 1, j)];
                     val -= above * inv_h1_2;
                 }
                 if (i < M - 1) {
-                    const double below = (i == last) ? haloBottom[j - 1] : u[idx(i + 1, j)];
+                    const double below = (i == ix.last) ? haloBottom[j - iy.first] : u[idx(i + 1, j)];
                     val -= below * inv_h1_2;
                 }
-                if (j > 1)     val -= u[idx(i, j - 1)] * inv_h2_2;
-                if (j < N - 1) val -= u[idx(i, j + 1)] * inv_h2_2;
+                if (j > 1) {
+                    const double prev = (j == iy.first) ? haloLeft[i - ix.first] : u[idx(i, j - 1)];
+                    val -= prev * inv_h2_2;
+                }
+                if (j < N - 1) {
+                    const double next = (j == iy.last) ? haloRight[i - ix.first] : u[idx(i, j + 1)];
+                    val -= next * inv_h2_2;
+                }
 
                 out[k] = val;
             }
@@ -317,22 +363,25 @@ int main(int argc, char** argv) {
     MPI_Reduce(&localMax, &maxw, 1, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD);
 
     vector<int> counts, displs;
-    vector<double> solution;
+    vector<double> packed;
     if (rank == 0) {
         counts.resize(size);
         displs.resize(size);
-        solution.resize(n);
+        packed.resize(n);
+        int offset = 0;
         for (int q = 0; q < size; ++q) {
-            counts[q] = (Nx / size + (q < Nx % size)) * Ny;
-            displs[q] = (q * (Nx / size) + min(q, Nx % size)) * Ny;
+            counts[q] = ownedRange(M, px, q / py).count() * ownedRange(N, py, q % py).count();
+            displs[q] = offset;
+            offset += counts[q];
         }
     }
-    MPI_Gatherv(w.data(), localSize, MPI_DOUBLE, solution.data(), counts.data(),
+    MPI_Gatherv(w.data(), localSize, MPI_DOUBLE, packed.data(), counts.data(),
                 displs.data(), MPI_DOUBLE, 0, MPI_COMM_WORLD);
 
     if (rank == 0) {
         cout << "Variant 7: |x|+|y|<2, y<1\n";
         cout << "M=" << M << " N=" << N << "\n";
+        cout << "process_grid=" << px << "x" << py << "\n";
         cout << "h1=" << h1 << " h2=" << h2 << " eps=" << eps << "\n";
         cout << "iterations=" << iterations << "\n";
         cout << "time=" << time << " sec\n";
@@ -347,6 +396,14 @@ int main(int argc, char** argv) {
             cerr << "CG did not converge within " << maxIter << " iteration(s)\n";
         }
 
+        vector<double> solution(n);
+        for (int q = 0; q < size; ++q) {
+            Range x = ownedRange(M, px, q / py), y = ownedRange(N, py, q % py);
+            int k = displs[q];
+            for (int i = x.first; i <= x.last; ++i)
+                for (int j = y.first; j <= y.last; ++j)
+                    solution[(i - 1) * Ny + (j - 1)] = packed[k++];
+        }
         std::ofstream fout("solution.csv");
         for (int i = 1; i <= M - 1; ++i)
             for (int j = 1; j <= N - 1; ++j)
