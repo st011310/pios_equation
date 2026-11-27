@@ -1,0 +1,92 @@
+main.cpp:11:21: error: non-aggregate type 'const vector<Point>' cannot be initialized with an initializer list
+const vector<Point> domain_polygon = {
+                    ^                ~
+main.cpp:33:15: warning: 'auto' type specifier is a C++11 extension [-Wc++11-extensions]
+        const auto xOfY = (pj.x - pi.x) * (y - pi.y) / (pj.y - pi.y) + pi.x;
+              ^
+main.cpp:41:23: error: use of undeclared identifier 'stoi'; did you mean 'atoi'?
+    if (argc > 1) M = stoi(argv[1]);
+                      ^~~~
+                      atoi
+/usr/include/stdlib.h:147:12: note: 'atoi' declared here
+extern int atoi (const char *__nptr)
+           ^
+main.cpp:42:23: error: use of undeclared identifier 'stoi'; did you mean 'atoi'?
+    if (argc > 2) N = stoi(argv[2]);
+                      ^~~~
+                      atoi
+/usr/include/stdlib.h:147:12: note: 'atoi' declared here
+extern int atoi (const char *__nptr)
+           ^
+main.cpp:47:16: warning: 'auto' type specifier is a C++11 extension [-Wc++11-extensions]
+    for (const auto& p : domain_polygon) {
+               ^
+main.cpp:47:24: warning: range-based for loop is a C++11 extension [-Wc++11-extensions]
+    for (const auto& p : domain_polygon) {
+                       ^
+main.cpp:63:5: warning: 'auto' type specifier is a C++11 extension [-Wc++11-extensions]
+    auto idx = [Ny](int i, int j) { return (i - 1) * Ny + (j - 1); };
+    ^
+main.cpp:63:16: error: expected expression
+    auto idx = [Ny](int i, int j) { return (i - 1) * Ny + (j - 1); };
+               ^
+main.cpp:64:5: warning: 'auto' type specifier is a C++11 extension [-Wc++11-extensions]
+    auto X   = [A1, h1](int i) { return A1 + i * h1; };
+    ^
+main.cpp:64:16: error: expected expression
+    auto X   = [A1, h1](int i) { return A1 + i * h1; };
+               ^
+main.cpp:65:5: warning: 'auto' type specifier is a C++11 extension [-Wc++11-extensions]
+    auto Y   = [A2, h2](int j) { return A2 + j * h2; };
+    ^
+main.cpp:65:16: error: expected expression
+    auto Y   = [A2, h2](int j) { return A2 + j * h2; };
+               ^
+main.cpp:114:5: warning: 'auto' type specifier is a C++11 extension [-Wc++11-extensions]
+    auto applyA = [&](const vector<double>& u, vector<double>& out) {
+    ^
+main.cpp:114:19: error: expected expression
+    auto applyA = [&](const vector<double>& u, vector<double>& out) {
+                  ^
+main.cpp:131:5: warning: 'auto' type specifier is a C++11 extension [-Wc++11-extensions]
+    auto dot = [&](const vector<double>& a, const vector<double>& b) {
+    ^
+main.cpp:131:16: error: expected expression
+    auto dot = [&](const vector<double>& a, const vector<double>& b) {
+               ^
+main.cpp:138:5: warning: 'auto' type specifier is a C++11 extension [-Wc++11-extensions]
+    auto applyPreconditioner = [&]() {
+    ^
+main.cpp:138:32: error: expected expression
+    auto applyPreconditioner = [&]() {
+                               ^
+main.cpp:147:5: warning: 'auto' type specifier is a C++11 extension [-Wc++11-extensions]
+    auto functionalAndScale = [&](const vector<double>& u) {
+    ^
+main.cpp:147:31: error: expected expression
+    auto functionalAndScale = [&](const vector<double>& u) {
+                              ^
+main.cpp:189:5: warning: 'auto' type specifier is a C++11 extension [-Wc++11-extensions]
+    auto t0 = std::chrono::steady_clock::now();
+    ^
+main.cpp:189:20: error: no member named 'chrono' in namespace 'std'
+    auto t0 = std::chrono::steady_clock::now();
+              ~~~~~^
+main.cpp:230:17: error: expected expression
+            max({lastJScale, candidateJScale, abs(lastJ), abs(candidateJ)});
+                ^
+main.cpp:270:24: error: no member named 'chrono' in namespace 'std'
+    double time = std::chrono::duration<double>(
+                  ~~~~~^
+main.cpp:270:47: error: expected '(' for function-style cast or type construction
+    double time = std::chrono::duration<double>(
+                                        ~~~~~~^
+main.cpp:271:14: error: no member named 'chrono' in namespace 'std'
+        std::chrono::steady_clock::now() - t0).count();
+        ~~~~~^
+main.cpp:281:21: warning: range-based for loop is a C++11 extension [-Wc++11-extensions]
+    for (double val : w) maxw = max(maxw, fabs(val));
+                    ^
+12 warnings and 15 errors generated.
+Error while processing main.cpp.
+[edu-cmc-skmodel26-618-1-02@polus-ib ~]$

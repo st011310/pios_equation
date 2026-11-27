@@ -217,7 +217,9 @@ int main(int argc, char** argv) {
 
         stepNorm = abs(alpha) * sqrt(cellArea * dot(p, p));
 
-        const auto [candidateJ, candidateJScale] = functionalAndScale(w);
+        const pair<double, double> functionalResult = functionalAndScale(w);
+        const double candidateJ = functionalResult.first;
+        const double candidateJScale = functionalResult.second;
         if (!isfinite(stepNorm) || !isfinite(candidateJ) ||
             !isfinite(candidateJScale)) {
             w = lastMonotoneW;
