@@ -9,9 +9,18 @@
 using namespace std;
 
 struct Point { double x, y; };
-const vector<Point> domain_polygon = {{-2,0},{0,-2},{2,0},{1,1},{-1,1}};
+
+// v7: |x| + |y| < 2, y < 1
+const vector<Point> domain_polygon = {
+    {-2.0,  0.0},
+    { 0.0, -2.0},
+    { 2.0,  0.0},
+    { 1.0,  1.0},
+    {-1.0,  1.0}
+};
 double f(double, double) { return 1.0; }
-double v0(double x, double y) { return sin(x+y); }
+double phi(double x, double y) { return sin(x + y); }
+double v0(double x, double y)  { return sin(x + y); }
 bool insideDomain(double x, double y) {
     bool inside = false;
     for (int i=0, j=int(domain_polygon.size())-1; i<int(domain_polygon.size()); j=i++) {
