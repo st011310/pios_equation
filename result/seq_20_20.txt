@@ -1,13 +1,13 @@
-Sender: LSF System <lsfadmin@polus-c2-ib.bmc.hpc.cs.msu.ru>
-Subject: Job 1612048: <# this file was automaticly created by mpisubmit.pl script for edu-cmc-skmodel26-618-1-02 #;source /polusfs/setenv/setup.SMPI;#BSUB -n 1;#BSUB -W 00:15;#BSUB -o main_seq.%J.out;#BSUB -e main_seq.%J.err;OMP_NUM_THREADS=1 mpiexec ./main_seq 20 20> in cluster <MSUCluster> Done
+Sender: LSF System <lsfadmin@polus-c3-ib.bmc.hpc.cs.msu.ru>
+Subject: Job 1634315: <# this file was automaticly created by mpisubmit.pl script for edu-cmc-skmodel26-618-1-02 #;source /polusfs/setenv/setup.SMPI;#BSUB -n 1;#BSUB -W 00:15;#BSUB -o main_seq.%J.out;#BSUB -e main_seq.%J.err;OMP_NUM_THREADS=1 mpiexec ./main_seq 20 20> in cluster <MSUCluster> Done
 
-Job <# this file was automaticly created by mpisubmit.pl script for edu-cmc-skmodel26-618-1-02 #;source /polusfs/setenv/setup.SMPI;#BSUB -n 1;#BSUB -W 00:15;#BSUB -o main_seq.%J.out;#BSUB -e main_seq.%J.err;OMP_NUM_THREADS=1 mpiexec ./main_seq 20 20> was submitted from host <polus-ib.bmc.hpc.cs.msu.ru> by user <edu-cmc-skmodel26-618-1-02> in cluster <MSUCluster> at Sun Nov  1 23:16:52 2026
-Job was executed on host(s) <polus-c2-ib.bmc.hpc.cs.msu.ru>, in queue <short>, as user <edu-cmc-skmodel26-618-1-02> in cluster <MSUCluster> at Sun Nov  1 23:16:52 2026
+Job <# this file was automaticly created by mpisubmit.pl script for edu-cmc-skmodel26-618-1-02 #;source /polusfs/setenv/setup.SMPI;#BSUB -n 1;#BSUB -W 00:15;#BSUB -o main_seq.%J.out;#BSUB -e main_seq.%J.err;OMP_NUM_THREADS=1 mpiexec ./main_seq 20 20> was submitted from host <polus-ib.bmc.hpc.cs.msu.ru> by user <edu-cmc-skmodel26-618-1-02> in cluster <MSUCluster> at Sat Nov 28 23:33:54 2026
+Job was executed on host(s) <polus-c3-ib.bmc.hpc.cs.msu.ru>, in queue <short>, as user <edu-cmc-skmodel26-618-1-02> in cluster <MSUCluster> at Sat Nov 28 23:33:54 2026
 </home_edu/edu-cmc-skmodel26-618-1/edu-cmc-skmodel26-618-1-02> was used as the home directory.
 </home_edu/edu-cmc-skmodel26-618-1/edu-cmc-skmodel26-618-1-02> was used as the working directory.
-Started at Sun Nov  1 23:16:52 2026
-Terminated at Sun Nov  1 23:16:53 2026
-Results reported at Sun Nov  1 23:16:53 2026
+Started at Sat Nov 28 23:33:54 2026
+Terminated at Sat Nov 28 23:33:56 2026
+Results reported at Sat Nov 28 23:33:56 2026
 
 Your job looked like:
 
@@ -27,29 +27,34 @@ Successfully completed.
 
 Resource usage summary:
 
-    CPU time :                                   0.37 sec.
-    Max Memory :                                 1 MB
-    Average Memory :                             1.00 MB
+    CPU time :                                   1.58 sec.
+    Max Memory :                                 19 MB
+    Average Memory :                             13.00 MB
     Total Requested Memory :                     -
     Delta Memory :                               -
     Max Swap :                                   -
-    Max Processes :                              1
-    Max Threads :                                1
-    Run time :                                   5 sec.
-    Turnaround time :                            1 sec.
+    Max Processes :                              5
+    Max Threads :                                10
+    Run time :                                   3 sec.
+    Turnaround time :                            2 sec.
 
 The output (if any) follows:
 
 Variant 7: |x|+|y|<2, y<1
 M=20 N=20
-h1=0.2 h2=0.15 eps=0.04
-iterations=9
-time=0.000936245 sec
-||r||_E=4.59617e-07
-max|w|=0.996719
+h1=0.225 h2=0.175 eps=0.050625
+iterations=51
+time=0.0109283 sec
+||r||_E=3.15768e-07
+step_norm_E=6.78877e-09 delta=1e-08
+J=-618.035 J_restarts=0
+converged=yes
+max|w|=0.995256
 
 
 PS:
 
-Read file <main_seq.1612048.err> for stderr output of this job.
+Read file <main_seq.1634315.err> for stderr output of this job.
+
+[edu-cmc-skmodel26-618-1-02@polus-ib ~]$
 

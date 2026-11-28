@@ -1,24 +1,24 @@
-Sender: LSF System <lsfadmin@polus-c2-ib.bmc.hpc.cs.msu.ru>
-Subject: Job 1612054: <my_omp_test> in cluster <MSUCluster> Done
+Sender: LSF System <lsfadmin@polus-c4-ib.bmc.hpc.cs.msu.ru>
+Subject: Job 1634311: <my_omp_test> in cluster <MSUCluster> Done
 
-Job <my_omp_test> was submitted from host <polus-ib.bmc.hpc.cs.msu.ru> by user <edu-cmc-skmodel26-618-1-02> in cluster <MSUCluster> at Sun Nov  1 23:30:30 2026
-Job was executed on host(s) <2*polus-c2-ib.bmc.hpc.cs.msu.ru>, in queue <short>, as user <edu-cmc-skmodel26-618-1-02> in cluster <MSUCluster> at Sun Nov  1 23:30:31 2026
+Job <my_omp_test> was submitted from host <polus-ib.bmc.hpc.cs.msu.ru> by user <edu-cmc-skmodel26-618-1-02> in cluster <MSUCluster> at Sat Nov 28 23:28:14 2026
+Job was executed on host(s) <4*polus-c4-ib.bmc.hpc.cs.msu.ru>, in queue <short>, as user <edu-cmc-skmodel26-618-1-02> in cluster <MSUCluster> at Sat Nov 28 23:28:15 2026
 </home_edu/edu-cmc-skmodel26-618-1/edu-cmc-skmodel26-618-1-02> was used as the home directory.
 </home_edu/edu-cmc-skmodel26-618-1/edu-cmc-skmodel26-618-1-02> was used as the working directory.
-Started at Sun Nov  1 23:30:31 2026
-Terminated at Sun Nov  1 23:30:32 2026
-Results reported at Sun Nov  1 23:30:32 2026
+Started at Sat Nov 28 23:28:15 2026
+Terminated at Sat Nov 28 23:28:18 2026
+Results reported at Sat Nov 28 23:28:18 2026
 
 Your job looked like:
 
 ------------------------------------------------------------
 # LSBATCH: User input
 #BSUB -J "my_omp_test"          # Имя задания
-#BSUB -o "job.%J.out"           # Файл для обычного вывода (%J — ID задания)
+#BSUB -o "main_omp.%J.out"           # Файл для обычного вывода (%J — ID задания)
 #BSUB -e "job.%J.err"           # Файл для ошибок
-#BSUB -W 00:15                  # Лимит времени (15 минут)
+#BSUB -W 00:30                  # Лимит времени (15 минут)
 #BSUB -R "span[hosts=1]"        # Запустить всё на одном узле
-#BSUB -n 2                      # Запросить 2 физических ядра (16 потоков / 8 потоков на ядро)
+#BSUB -n 4                      # Запросить 2 физических ядра (16 потоков / 8 потоков на ядро)
 
 OMP_NUM_THREADS=16 ./main_omp 80 80
 
@@ -28,29 +28,34 @@ Successfully completed.
 
 Resource usage summary:
 
-    CPU time :                                   0.42 sec.
-    Max Memory :                                 1 MB
-    Average Memory :                             1.00 MB
+    CPU time :                                   25.03 sec.
+    Max Memory :                                 6 MB
+    Average Memory :                             4.33 MB
     Total Requested Memory :                     -
     Delta Memory :                               -
     Max Swap :                                   -
-    Max Processes :                              1
-    Max Threads :                                1
-    Run time :                                   1 sec.
-    Turnaround time :                            2 sec.
+    Max Processes :                              4
+    Max Threads :                                20
+    Run time :                                   4 sec.
+    Turnaround time :                            4 sec.
 
 The output (if any) follows:
 
 Variant 7: |x|+|y|<2, y<1
 M=80 N=80
-h1=0.05 h2=0.0375 eps=0.0025
-iterations=5
-time=0.000963256 sec
-||r||_E=4.31388e-06
-max|w|=0.999979
+h1=0.05625 h2=0.04375 eps=0.00316406
+iterations=186
+time=0.0740451 sec
+||r||_E=5.15487e-06
+step_norm_E=9.55736e-09 delta=1e-08
+J=-181594 J_restarts=0
+converged=yes
+max|w|=0.999978
 
 
 PS:
 
-Read file <job.1612054.err> for stderr output of this job.
+Read file <job.1634311.err> for stderr output of this job.
+
+[edu-cmc-skmodel26-618-1-02@polus-ib ~]$
 
