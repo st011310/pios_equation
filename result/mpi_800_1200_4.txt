@@ -1,0 +1,59 @@
+ender: LSF System <lsfadmin@polus-c4-ib.bmc.hpc.cs.msu.ru>
+Subject: Job 1634110: <# this file was automaticly created by mpisubmit.pl script for edu-cmc-skmodel26-618-1-02 #;source /polusfs/setenv/setup.SMPI;#BSUB -n 4;#BSUB -W 00:30;#BSUB -o main_mpi.%J.out;#BSUB -e main_mpi.%J.err;OMP_NUM_THREADS=1 mpiexec main_mpi 800 1200> in cluster <MSUCluster> Done
+
+Job <# this file was automaticly created by mpisubmit.pl script for edu-cmc-skmodel26-618-1-02 #;source /polusfs/setenv/setup.SMPI;#BSUB -n 4;#BSUB -W 00:30;#BSUB -o main_mpi.%J.out;#BSUB -e main_mpi.%J.err;OMP_NUM_THREADS=1 mpiexec main_mpi 800 1200> was submitted from host <polus-ib.bmc.hpc.cs.msu.ru> by user <edu-cmc-skmodel26-618-1-02> in cluster <MSUCluster> at Sat Nov 28 18:59:49 2026
+Job was executed on host(s) <4*polus-c4-ib.bmc.hpc.cs.msu.ru>, in queue <short>, as user <edu-cmc-skmodel26-618-1-02> in cluster <MSUCluster> at Sat Nov 28 18:59:49 2026
+</home_edu/edu-cmc-skmodel26-618-1/edu-cmc-skmodel26-618-1-02> was used as the home directory.
+</home_edu/edu-cmc-skmodel26-618-1/edu-cmc-skmodel26-618-1-02> was used as the working directory.
+Started at Sat Nov 28 18:59:49 2026
+Terminated at Sat Nov 28 19:18:03 2026
+Results reported at Sat Nov 28 19:18:03 2026
+
+Your job looked like:
+
+------------------------------------------------------------
+# LSBATCH: User input
+# this file was automaticly created by mpisubmit.pl script for edu-cmc-skmodel26-618-1-02 #
+source /polusfs/setenv/setup.SMPI
+#BSUB -n 4
+#BSUB -W 00:30
+#BSUB -o main_mpi.%J.out
+#BSUB -e main_mpi.%J.err
+OMP_NUM_THREADS=1 mpiexec main_mpi 800 1200
+
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+    CPU time :                                   4359.47 sec.
+    Max Memory :                                 294 MB
+    Average Memory :                             261.82 MB
+    Total Requested Memory :                     -
+    Delta Memory :                               -
+    Max Swap :                                   -
+    Max Processes :                              8
+    Max Threads :                                21
+    Run time :                                   1100 sec.
+    Turnaround time :                            1094 sec.
+
+The output (if any) follows:
+
+Variant 7: |x|+|y|<2, y<1
+M=800 N=1200
+process_grid=2x2
+h1=0.005625 h2=0.00291667 eps=3.16406e-05
+iterations=2215
+time=318.417 sec
+||r||_E=0.00036025
+step_norm_E=9.87733e-09 delta=1e-08
+J=-1.89913e+09 J_restarts=0
+converged=yes
+max|w|=1
+
+
+PS:
+
+Read file <main_mpi.1634110.err> for stderr output of this job.
+
