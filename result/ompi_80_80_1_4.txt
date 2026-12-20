@@ -1,0 +1,60 @@
+Sender: LSF System <lsfadmin@polus-c2-ib.bmc.hpc.cs.msu.ru>
+Subject: Job 1673491: <# this file was automaticly created by mpisubmit.pl script for edu-cmc-skmodel26-618-1-02 #;source /polusfs/setenv/setup.SMPI;#BSUB -n 1;#BSUB -W 00:15;#BSUB -o main_ompi.%J.out;#BSUB -e main_ompi.%J.err;OMP_NUM_THREADS=4 mpiexec ./main_ompi 80 80> in cluster <MSUCluster> Done
+
+Job <# this file was automaticly created by mpisubmit.pl script for edu-cmc-skmodel26-618-1-02 #;source /polusfs/setenv/setup.SMPI;#BSUB -n 1;#BSUB -W 00:15;#BSUB -o main_ompi.%J.out;#BSUB -e main_ompi.%J.err;OMP_NUM_THREADS=4 mpiexec ./main_ompi 80 80> was submitted from host <polus-ib.bmc.hpc.cs.msu.ru> by user <edu-cmc-skmodel26-618-1-02> in cluster <MSUCluster> at Sun Dec 20 10:29:25 2026
+Job was executed on host(s) <polus-c2-ib.bmc.hpc.cs.msu.ru>, in queue <short>, as user <edu-cmc-skmodel26-618-1-02> in cluster <MSUCluster> at Sun Dec 20 10:30:56 2026
+</home_edu/edu-cmc-skmodel26-618-1/edu-cmc-skmodel26-618-1-02> was used as the home directory.
+</home_edu/edu-cmc-skmodel26-618-1/edu-cmc-skmodel26-618-1-02> was used as the working directory.
+Started at Sun Dec 20 10:30:56 2026
+Terminated at Sun Dec 20 10:31:17 2026
+Results reported at Sun Dec 20 10:31:17 2026
+
+Your job looked like:
+
+------------------------------------------------------------
+# LSBATCH: User input
+# this file was automaticly created by mpisubmit.pl script for edu-cmc-skmodel26-618-1-02 #
+source /polusfs/setenv/setup.SMPI
+#BSUB -n 1
+#BSUB -W 00:15
+#BSUB -o main_ompi.%J.out
+#BSUB -e main_ompi.%J.err
+OMP_NUM_THREADS=4 mpiexec ./main_ompi 80 80
+
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+    CPU time :                                   19.23 sec.
+    Max Memory :                                 70 MB
+    Average Memory :                             54.25 MB
+    Total Requested Memory :                     -
+    Delta Memory :                               -
+    Max Swap :                                   -
+    Max Processes :                              5
+    Max Threads :                                12
+    Run time :                                   21 sec.
+    Turnaround time :                            112 sec.
+
+The output (if any) follows:
+
+Variant 7: |x|+|y|<2, y<1
+M=80 N=80
+process_grid=1x1
+h1=0.05625 h2=0.04375 eps=0.00316406
+iterations=186
+time=0.374633 sec
+||r||_E=5.15563e-06
+step_norm_E=9.55803e-09 delta=1e-08
+J=-181594 J_restarts=0
+converged=yes
+max|w|=0.999978
+
+
+PS:
+
+Read file <main_ompi.1673491.err> for stderr output of this job.
+
+
