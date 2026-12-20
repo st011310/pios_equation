@@ -1,4 +1,7 @@
 #include <mpi.h>
+#ifdef _OPENMP
+#include <omp.h>
+#endif
 #include <algorithm>
 #include <cmath>
 #include <fstream>
@@ -56,17 +59,46 @@ Range ownedRange(int intervals, int parts, int coordinate) {
 }
 
 int main(int argc, char** argv) {
+#ifdef _OPENMP
+    // MPI calls are made by the initial thread, outside OpenMP regions.
+    int provided;
+    MPI_Init_thread(&argc, &argv, MPI_THREAD_FUNNELED, &provided);
+#else
     MPI_Init(&argc, &argv);
+#endif
     int rank, size;
     MPI_Comm_rank(MPI_COMM_WORLD, &rank);
     MPI_Comm_size(MPI_COMM_WORLD, &size);
+
+#ifdef _OPENMP
+    if (provided < MPI_THREAD_FUNNELED) {
+        if (rank == 0) cerr << "MPI_THREAD_FUNNELED is required\n";
+        MPI_Abort(MPI_COMM_WORLD, 2);
+        return 2;
+    }
+    omp_set_dynamic(0);
+    int threads = 1;
+    #pragma omp parallel
+    {
+        #pragma omp single
+        threads = omp_get_num_threads();
+    }
+    int minThreads, maxThreads;
+    MPI_Allreduce(&threads, &minThreads, 1, MPI_INT, MPI_MIN, MPI_COMM_WORLD);
+    MPI_Allreduce(&threads, &maxThreads, 1, MPI_INT, MPI_MAX, MPI_COMM_WORLD);
+    if (minThreads != maxThreads) {
+        if (rank == 0) cerr << "Inconsistent OpenMP team sizes across MPI processes\n";
+        MPI_Finalize();
+        return 2;
+    }
+#endif
 
     int M = 1024, N = 1024;
     try {
         if (argc > 1) M = stoi(argv[1]);
         if (argc > 2) N = stoi(argv[2]);
     } catch (const exception&) {
-        if (rank == 0) cerr << "Usage: main_mpi [M>=2] [N>=2]\n";
+        if (rank == 0) cerr << "Usage: " << argv[0] << " [M>=2] [N>=2]\n";
         MPI_Finalize();
         return 2;
     }
@@ -128,7 +160,8 @@ int main(int argc, char** argv) {
 
     vector<double> Q(localSize), F(localSize), B(localSize);
 
-    const int K = 100; // accurancy
+    const int K = 100;
+    #pragma omp parallel for collapse(2) schedule(static)
     for (int i = ix.first; i <= ix.last; ++i) {
         for (int j = iy.first; j <= iy.last; ++j) {
             const double xl = A1 + (i - 0.5) * h1;
@@ -155,6 +188,7 @@ int main(int argc, char** argv) {
     }
 
     // Правая часть B = F + Q*v0 + вклад граничных узлов
+    #pragma omp parallel for collapse(2) schedule(static)
     for (int i = ix.first; i <= ix.last; ++i) {
         for (int j = iy.first; j <= iy.last; ++j) {
             const int k = idx(i, j);
@@ -191,6 +225,7 @@ int main(int argc, char** argv) {
         MPI_Sendrecv(sendRight.data(), rows, MPI_DOUBLE, right, 3,
                      haloLeft.data(), rows, MPI_DOUBLE, left, 3, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
 
+        #pragma omp parallel for schedule(static)
         for (int i = ix.first; i <= ix.last; ++i) {
             for (int j = iy.first; j <= iy.last; ++j) {
                 const int k = idx(i, j);
@@ -220,6 +255,7 @@ int main(int argc, char** argv) {
 
     auto dot = [&](const vector<double>& a, const vector<double>& b) {
         double s = 0.0;
+        #pragma omp parallel for reduction(+:s) schedule(static)
         for (int k = 0; k < localSize; ++k) s += a[k] * b[k];
         double globalSum;
         MPI_Allreduce(&s, &globalSum, 1, MPI_DOUBLE, MPI_SUM, MPI_COMM_WORLD);
@@ -227,6 +263,7 @@ int main(int argc, char** argv) {
     };
 
     auto applyPreconditioner = [&]() {
+        #pragma omp parallel for schedule(static)
         for (int k = 0; k < localSize; ++k) {
             const double D = 2.0 * inv_h1_2 + 2.0 * inv_h2_2 + Q[k];
             z[k] = r[k] / D;
@@ -239,6 +276,7 @@ int main(int argc, char** argv) {
         double sumAu = 0.0;
         double sumBu = 0.0;
         double absSum = 0.0;
+        #pragma omp parallel for reduction(+:sumAu,sumBu,absSum) schedule(static)
         for (int k = 0; k < localSize; ++k) {
             const double au = Ap[k] * u[k];
             const double bu = B[k] * u[k];
@@ -298,6 +336,7 @@ int main(int argc, char** argv) {
             break;
         }
 
+        #pragma omp parallel for schedule(static)
         for (int k = 0; k < localSize; ++k) {
             w[k] += alpha * p[k];
             r[k] -= alpha * Ap[k];
@@ -319,6 +358,7 @@ int main(int argc, char** argv) {
         if (candidateJ > lastJ + jTolerance) {
             w = lastMonotoneW;
             applyA(w, Ap);
+            #pragma omp parallel for schedule(static)
             for (int k = 0; k < localSize; ++k) r[k] = B[k] - Ap[k];
             applyPreconditioner();
             p = z;
@@ -344,6 +384,7 @@ int main(int argc, char** argv) {
         }
         const double beta = rzNew / rz;
 
+        #pragma omp parallel for schedule(static)
         for (int k = 0; k < localSize; ++k) {
             p[k] = z[k] + beta * p[k];
         }
@@ -355,11 +396,13 @@ int main(int argc, char** argv) {
     MPI_Reduce(&elapsed, &time, 1, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD);
 
     applyA(w, Ap);
+    #pragma omp parallel for schedule(static)
     for (int k = 0; k < localSize; ++k) r[k] = B[k] - Ap[k];
 
     const double res = sqrt(cellArea * dot(r, r));
     double localMax = 0.0, maxw = 0.0;
-    for (double val : w) localMax = max(localMax, fabs(val));
+    #pragma omp parallel for reduction(max:localMax) schedule(static)
+    for (int k = 0; k < localSize; ++k) localMax = max(localMax, fabs(w[k]));
     MPI_Reduce(&localMax, &maxw, 1, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD);
 
     vector<int> counts, displs;
@@ -378,9 +421,13 @@ int main(int argc, char** argv) {
     MPI_Gatherv(w.data(), localSize, MPI_DOUBLE, packed.data(), counts.data(),
                 displs.data(), MPI_DOUBLE, 0, MPI_COMM_WORLD);
 
+    int outputOk = 1;
     if (rank == 0) {
         cout << "Variant 7: |x|+|y|<2, y<1\n";
         cout << "M=" << M << " N=" << N << "\n";
+#ifdef _OPENMP
+        cout << "mpi_processes=" << size << " omp_threads=" << threads << "\n";
+#endif
         cout << "process_grid=" << px << "x" << py << "\n";
         cout << "h1=" << h1 << " h2=" << h2 << " eps=" << eps << "\n";
         cout << "iterations=" << iterations << "\n";
@@ -408,8 +455,14 @@ int main(int argc, char** argv) {
         for (int i = 1; i <= M - 1; ++i)
             for (int j = 1; j <= N - 1; ++j)
                 fout << X(i) << " " << Y(j) << " " << solution[(i - 1) * Ny + (j - 1)] << "\n";
+        fout.close();
+        if (!fout) {
+            cerr << "Cannot write solution.csv\n";
+            outputOk = 0;
+        }
     }
 
+    MPI_Bcast(&outputOk, 1, MPI_INT, 0, MPI_COMM_WORLD);
     MPI_Finalize();
-    return converged ? 0 : 1;
+    return converged && outputOk ? 0 : 1;
 }
